@@ -1,5 +1,4 @@
-# Sistem Database Mahasiswa Informatika 2026
-# Data 2D: [NIM, Nama Lengkap]  (sudah terurut berdasarkan NIM)
+# Data 2D
 mahasiswa = [
     [11261002, "Chelsea Neyla Rahman"],
     [11261003, "Tiara Anjani"],
@@ -98,63 +97,47 @@ mahasiswa = [
     [11261102, "Bhakti Khoirudin Prakasa"],
     [11261103, "Bintang Athar Raditya"],
     [11261104, "Rizky Banyu Wardani"],
-    [11261105, "Muhammad Reifansyah Rozaq"],
+    [11261105, "Muhammad Reifansyah Rozaq"]
 ]
 
 
-def kotak(teks):
-    print("\n==================================")
-    print(f"|{teks.center(32)}|")
-    print("==================================")
+def create(data):
+    print("\n========================================")
+    print("|           TAMBAH MAHASISWA           |")
+    print("========================================")
 
-
-def item_menu(teks):
-    print(f"| {teks:<30} |")
-
-
-def input_nim(pesan):
     while True:
         try:
-            nim = int(input(pesan))
+            nim = int(input("Masukkan NIM (8 digit): "))
             if nim < 10000000 or nim > 99999999:
                 print("NIM harus terdiri dari 8 digit.")
                 continue
-            return nim
         except ValueError:
             print("NIM harus berupa angka dan tidak boleh kosong.")
+            continue
 
-
-def cari_mahasiswa(data, nim):  # Linear Search
-    for mhs in data:
-        if mhs[0] == nim:
-            return mhs
-    return None
-
-
-def create(data):
-    kotak("TAMBAH MAHASISWA")
-
-    while True:
-        nim = input_nim("Masukkan NIM (8 digit): ")
-        if cari_mahasiswa(data, nim) is not None:
+        sudah_ada = False
+        for mhs in data:
+            if mhs[0] == nim:
+                sudah_ada = True
+        if sudah_ada:
             print("NIM sudah terdaftar.")
             continue
         break
 
     while True:
-        nama = input("Masukkan Nama Lengkap: ").strip()
-        if nama == "":
+        nama_mahasiswa = input("Masukkan Nama Lengkap: ").strip()
+        if nama_mahasiswa == "":
             print("Nama tidak boleh kosong.")
             continue
-        if any(huruf.isdigit() for huruf in nama):
+        if any(huruf.isdigit() for huruf in nama_mahasiswa):
             print("Nama tidak boleh mengandung angka.")
             continue
         break
-    nama = nama.title()
+    nama_mahasiswa = nama_mahasiswa.title()
 
-    mhs_baru = [nim, nama]
-
-    # sisipkan sesuai urutan NIM supaya data tetap terurut
+    mhs_baru = [nim, nama_mahasiswa]
+    
     posisi = len(data)
     for i in range(len(data)):
         if data[i][0] > nim:
@@ -162,91 +145,137 @@ def create(data):
             break
     data.insert(posisi, mhs_baru)
 
-    kotak("Mahasiswa berhasil ditambah")
+    print("\n========================================")
+    print(f"| Mahasiswa ditambahkan NIM: {nim:<9} |")
+    print("========================================")
 
 
 def read(data):
     if not data:
-        kotak("TIDAK ADA MAHASISWA")
+        print("\n==================================")
+        print("|      TIDAK ADA MAHASISWA       |")
+        print("==================================")
         return
 
     print("=" * 57)
-    print(f"| {'NIM':<10} | {'Nama Lengkap':<40} |")
+    print(
+        f"| {'NIM':<10} | {'Nama Lengkap':<40} |")
     print("=" * 57)
 
     for mhs in data:
-        print(f"| {mhs[0]:<10} | {mhs[1]:<40} |")
+        print(
+            f"| {mhs[0]:<10} | {mhs[1]:<40} |")
     print("=" * 57)
     print(f"Total: {len(data)} mahasiswa")
 
 
 def update(data):
-    kotak("UPDATE MAHASISWA")
+    print("\n==================================")
+    print("|        UPDATE MAHASISWA        |")
+    print("==================================")
 
     if not data:
         read(data)
         return
 
-    nim = input_nim("Masukkan NIM yang ingin diupdate: ")
-    mhs = cari_mahasiswa(data, nim)
-    if mhs is None:
-        print("NIM tidak ditemukan.")
-        return
-
-    print("\nTekan Enter jika tidak ingin mengubah data tersebut.")
+    print("\nDaftar Mahasiswa:")
+    read(data)
 
     while True:
-        nama = input(f"Masukkan Nama baru [{mhs[1]}]: ").strip()
-        if nama == "":
-            nama = mhs[1]
-            break
-        if any(huruf.isdigit() for huruf in nama):
-            print("Nama tidak boleh mengandung angka.")
+        try:
+            nim = int(input("Masukkan NIM yang ingin diupdate: "))
+            if nim < 10000000 or nim > 99999999:
+                print("NIM harus terdiri dari 8 digit.")
+                continue
+        except ValueError:
+            print("NIM harus berupa angka dan tidak boleh kosong.")
             continue
-        nama = nama.title()
-        break
 
-    mhs[1] = nama
-    kotak("Data berhasil diupdate")
+        for mhs in data:
+            if mhs[0] == nim:
+                print("\nTekan Enter jika tidak ingin mengubah data tersebut.")
+
+                while True:
+                    nama_input = input(
+                        f"Masukkan Nama baru [{mhs[1]}]: ").strip()
+                    if nama_input == "":
+                        nama_mahasiswa = mhs[1]
+                        break
+                    if any(huruf.isdigit() for huruf in nama_input):
+                        print("Nama tidak boleh mengandung angka.")
+                        continue
+                    nama_mahasiswa = nama_input.title()
+                    break
+
+                mhs[1] = nama_mahasiswa
+                print("\n==================================")
+                print("|  Mahasiswa berhasil diupdate   |")
+                print("==================================")
+                return
+
+        print("NIM tidak ditemukan.")
 
 
 def delete(data):
-    kotak("HAPUS MAHASISWA")
+    print("\n==================================")
+    print("|        HAPUS MAHASISWA         |")
+    print("==================================")
 
     if not data:
         read(data)
         return
 
-    nim = input_nim("Masukkan NIM yang ingin dihapus: ")
-    mhs = cari_mahasiswa(data, nim)
-    if mhs is None:
-        print("NIM tidak ditemukan.")
-        return
+    print("\nDaftar Mahasiswa:")
+    read(data)
 
-    print(f"\nApakah Anda yakin ingin menghapus {mhs[1]} (NIM {nim})?")
     while True:
-        konfirmasi = input("Masukkan pilihan (y/n): ").strip().lower()
-        if konfirmasi == "y":
-            data.remove(mhs)
-            kotak("Data berhasil dihapus")
-            return
-        elif konfirmasi == "n":
-            kotak("Penghapusan dibatalkan")
-            return
-        else:
-            print("Pilihan tidak valid. Silakan masukkan 'y' atau 'n'.")
+        try:
+            nim = int(input("Masukkan NIM yang ingin dihapus: "))
+            if nim < 10000000 or nim > 99999999:
+                print("NIM harus terdiri dari 8 digit.")
+                continue
+        except ValueError:
+            print("NIM harus berupa angka dan tidak boleh kosong.")
+            continue
+
+        for mhs in data:
+            if mhs[0] == nim:
+                print(
+                    f"\nApakah Anda yakin ingin menghapus mahasiswa dengan NIM {nim}?")
+                while True:
+                    konfirmasi = input(
+                        "Masukkan pilihan (y/n): ").strip().lower()
+                    if konfirmasi == "y":
+                        data.remove(mhs)
+                        print("\n==================================")
+                        print("|   Mahasiswa berhasil dihapus   |")
+                        print("==================================")
+                        return
+                    elif konfirmasi == "n":
+                        print("\n==================================")
+                        print("|     Penghapusan dibatalkan     |")
+                        print("==================================")
+                        return
+                    else:
+                        print("Pilihan tidak valid. Silakan masukkan 'y' atau 'n'.")
+
+        print("NIM tidak ditemukan.")
 
 
 def sorting(data):  # Bubble Sort
-    kotak("URUTKAN MAHASISWA")
+    print("\n==================================")
+    print("|       URUTKAN MAHASISWA        |")
+    print("==================================")
 
     if not data:
         print("Data mahasiswa masih kosong.")
         return
 
-    kotak("URUTKAN BERDASARKAN")
-    item_menu("1. NIM")
-    item_menu("2. Nama Lengkap")
+    print("\n==================================")
+    print("|      URUTKAN BERDASARKAN       |")
+    print("==================================")
+    print("| 1. NIM                         |")
+    print("| 2. Nama Lengkap                |")
     print("==================================")
 
     try:
@@ -258,9 +287,11 @@ def sorting(data):  # Bubble Sort
         print("Pilihan harus berupa angka dan tidak boleh kosong.")
         return
 
-    kotak("PILIH URUTAN")
-    item_menu("1. Ascending")
-    item_menu("2. Descending")
+    print("\n==================================")
+    print("|          PILIH URUTAN          |")
+    print("==================================")
+    print("| 1. Ascending                   |")
+    print("| 2. Descending                  |")
     print("==================================")
 
     try:
@@ -272,84 +303,89 @@ def sorting(data):  # Bubble Sort
         print("Pilihan harus berupa angka dan tidak boleh kosong.")
         return
 
-    hasil = data[:]  # salinan, supaya urutan data asli tidak berubah
+    hasil = data[:]
     n = len(hasil)
 
-    for i in range(n - 1):
-        for j in range(n - i - 1):
-            kiri = hasil[j][pilihan - 1]
-            kanan = hasil[j + 1][pilihan - 1]
-
-            if pilihan == 2:
-                kiri = kiri.lower()
-                kanan = kanan.lower()
-
-            if urutan == 1 and kiri > kanan:
-                hasil[j], hasil[j + 1] = hasil[j + 1], hasil[j]
-            elif urutan == 2 and kiri < kanan:
-                hasil[j], hasil[j + 1] = hasil[j + 1], hasil[j]
-
+    # Ascending
     if urutan == 1:
+        for i in range(n - 1):
+            for j in range(n - i - 1):
+                kiri = hasil[j][pilihan - 1]
+                kanan = hasil[j + 1][pilihan - 1]
+
+                if pilihan == 2:
+                    kiri = kiri.lower()
+                    kanan = kanan.lower()
+
+                if kiri > kanan:
+                    hasil[j], hasil[j + 1] = hasil[j + 1], hasil[j]
         print("\nMahasiswa berhasil diurutkan secara ascending.")
-    else:
+
+    # Descending
+    elif urutan == 2:
+        for i in range(n - 1):
+            for j in range(n - i - 1):
+                kiri = hasil[j][pilihan - 1]
+                kanan = hasil[j + 1][pilihan - 1]
+
+                if pilihan == 2:
+                    kiri = kiri.lower()
+                    kanan = kanan.lower()
+
+                if kiri < kanan:
+                    hasil[j], hasil[j + 1] = hasil[j + 1], hasil[j]
         print("\nMahasiswa berhasil diurutkan secara descending.")
+
+    else:
+        print("Pilihan tidak valid.")
+        return
 
     read(hasil)
 
 
 def searching(data):  # Linear Search
-    kotak("CARI MAHASISWA")
+    print("\n==================================")
+    print("|         CARI MAHASISWA         |")
+    print("==================================")
 
     if not data:
         print("Data mahasiswa masih kosong.")
         return
 
-    item_menu("1. Cari berdasarkan NIM")
-    item_menu("2. Cari berdasarkan Nama")
-    print("==================================")
-
     try:
-        pilihan = int(input("Masukkan pilihan (1-2): "))
-        if pilihan < 1 or pilihan > 2:
-            print("Pilihan tidak valid. Silakan pilih antara 1 hingga 2.")
+        nim = int(input("Masukkan NIM yang ingin dicari: "))
+        if nim < 10000000 or nim > 99999999:
+            print("NIM harus terdiri dari 8 digit.")
             return
     except ValueError:
-        print("Pilihan harus berupa angka dan tidak boleh kosong.")
+        print("NIM harus berupa angka dan tidak boleh kosong.")
         return
 
     hasil = []
-    if pilihan == 1:
-        nim = input_nim("Masukkan NIM yang ingin dicari: ")
-        for mhs in data:
-            if mhs[0] == nim:
-                hasil.append(mhs)
-                break
-    else:
-        kata = input("Masukkan kata kunci nama: ").strip().lower()
-        if kata == "":
-            print("Kata kunci tidak boleh kosong.")
-            return
-        for mhs in data:
-            if kata in mhs[1].lower():
-                hasil.append(mhs)
+    for mhs in data:
+        if mhs[0] == nim:
+            hasil.append(mhs)
+            break
 
     if len(hasil) > 0:
         print("\nMahasiswa ditemukan:")
         read(hasil)
     else:
-        print("\nMahasiswa tidak ditemukan.")
+        print("\nMahasiswa dengan NIM tersebut tidak ditemukan.")
 
 
 def main():
     while True:
-        kotak("DATABASE MAHASISWA")
-        item_menu("1. Tambah Mahasiswa")
-        item_menu("2. Lihat Daftar Mahasiswa")
-        item_menu("3. Update Mahasiswa")
-        item_menu("4. Hapus Mahasiswa")
-        item_menu("5. Urutkan Mahasiswa")
-        item_menu("6. Cari Mahasiswa")
-        item_menu("7. Keluar")
+        print("\n==================================")
+        print("|       DATABASE MAHASISWA       |")
+        print("==================================")
+        print("| 1. Tambah Mahasiswa            |")
+        print("| 2. Lihat Daftar Mahasiswa      |")
+        print("| 3. Update Mahasiswa            |")
+        print("| 4. Hapus Mahasiswa             |")
+        print("| 5. Urutkan Mahasiswa           |")
+        print("| 6. Cari Mahasiswa              |")
+        print("| 7. Keluar                      |")
         print("==================================")
 
         try:
